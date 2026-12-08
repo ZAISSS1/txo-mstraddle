@@ -1,6 +1,6 @@
 {
  "title": "選擇權-12:00 月選跨式-交易工具",
- "updated": "2026-12-08 12:01",
+ "updated": "2026-12-08 13:12",
  "today": {
   "date": "2026-12-08",
   "cand": true,
@@ -64,7 +64,9 @@
      "entry": 68,
      "q": 1,
      "tgt": 340,
-     "hit": null
+     "hit": null,
+     "mark": 49.0,
+     "upnl": -994
     },
     {
      "cp": "P",
@@ -72,7 +74,9 @@
      "entry": 70,
      "q": 1,
      "tgt": 350,
-     "hit": null
+     "hit": null,
+     "mark": 80.0,
+     "upnl": 456
     }
    ]
   },
