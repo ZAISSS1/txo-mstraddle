@@ -110,9 +110,11 @@ fetch('data.json?'+Date.now()).then(r=>r.json()).then(D=>{
    +C('02','120MA（日盤 5 分K）','上午 39 根全在 MA 下方',`${c.below}/${c.n}`,`碰 ${c.touch}・上 ${c.above}・MA ${f(c.ma)}`,c.ma_ok)
    +C('03','20 日漲跌','不在 −1% ～ +3%',`${c.chg>0?'+':''}${c.chg.toFixed(2)}%`,`${md(c.pc_d.replace(/\//g,'-'))} ${f(c.pc)} / ${md(c.ref_d.replace(/\//g,'-'))} ${f(c.ref)}`,c.chg_ok);
  }else{
-  root.setProperty('--acc','#8a8a85');$('#vv').textContent='這週不做';$('#ve').textContent='NOT THIS WEEK';
+  const wkIn=T.ed&&T.n>0&&T.n<=7;
+  root.setProperty('--acc',T.pending?'#b7791f':'#8a8a85');
+  $('#vv').textContent=T.pending?'等 12:00':wkIn?'今天不做':'這週不做';$('#ve').textContent=T.pending?'WAIT FOR NOON':wkIn?'NOT TODAY':'NOT THIS WEEK';
   $('#why').textContent=(T.why||'不是月選結算週的進場日')+'。';
-  const n=(D.next||[])[0];$('#ch').innerHTML=n?`下一個進場日 ${md(n.d)}（週${n.wd}）<span class="exp">${md(n.ed)} 結算</span>`:'—';
+  const n=(D.next||[])[0];$('#ch').innerHTML=T.pending?`TXO ${T.ed.slice(0,4)}/${T.ed.slice(5,7)} 月選<span class="exp">${md(T.ed)} 結算・剩 ${T.n} 個交易日</span>`:n?`下一個進場日 ${md(n.d)}（週${n.wd}）<span class="exp">${md(n.ed)} 結算</span>`:'—';
   $('#legs').className='legs one';$('#legs').innerHTML='<div class="leg off"><div class="tip">進場日 12:00 才挑履約價：當月月選、Call＋Put 中價最接近 70 點。</div></div>';
   $('#conds').innerHTML='<div class="note">進場日才判斷：① 月選結算週、天數符合 ② 上午 39 根 5 分K 全在 120MA 下方 ③ 20 日漲跌不在 −1%～+3%。</div>';
  }
