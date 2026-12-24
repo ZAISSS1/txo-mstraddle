@@ -10,7 +10,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 .brand{font-size:26px;font-weight:700;letter-spacing:-.03em}
 .brand span{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:4px;letter-spacing:.08em}
 .date{text-align:right;font-size:12px;color:var(--mute);line-height:1.6;white-space:nowrap}.date b{display:block;color:var(--ink);font-size:15px;font-weight:600}
-.tabs{display:flex;gap:6px;margin:14px 0 0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
 .tabs a{flex:1;text-align:center;padding:8px 4px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--mute);text-decoration:none;font-weight:600;white-space:nowrap}
 .tabs a b{font-variant-numeric:tabular-nums;margin-right:4px}
 .tabs a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -69,7 +69,7 @@ table{font-size:11px}th,td{padding:6px 2px}}
 </style></head><body><div class="wrap">
 <header><div class="brand">選擇權-12:00 月選跨式-交易工具<span>月選結算週・Call＋Put 70 點月選・5 倍停利・放到結算</span></div>
 <div class="date"><b id="dt">—</b><span id="up">載入中…</span></div></header>
-<nav class="tabs"><a href="https://zaisss1.github.io/txo-open-alert/" class=""><b>08:45</b>日內波段</a><a href="https://zaisss1.github.io/reco/" class=""><b>12:00</b>週選跨式</a><a href="https://zaisss1.github.io/txo-mstraddle/" class="on"><b>12:00</b>月選跨式</a><a href="https://zaisss1.github.io/txo-swing-alert/" class=""><b>13:30</b>月週波段</a></nav>
+<nav class="tabs"><a href="https://zaisss1.github.io/txo-open-alert/" class=""><b>08:45</b>日內波段</a><a href="https://zaisss1.github.io/reco/" class=""><b>12:00</b>週選跨式</a><a href="https://zaisss1.github.io/txo-mstraddle/" class="on"><b>12:00</b>月選跨式</a><a href="https://zaisss1.github.io/txo-swing-alert/" class=""><b>13:30</b>月週波段</a><a href="https://zaisss1.github.io/tw-crash-entry/" class=""><b>盤後</b>台股大跌進場工具</a></nav>
 <div class="hero"><div class="k" id="hk">TODAY</div><div class="verdict"><div class="v" id="vv">—</div><div class="e" id="ve"></div></div><div class="why" id="why"></div></div>
 <section><div class="sh"><div><div class="k">CONTRACT</div><div class="h" id="ch">—</div></div><span id="cref"></span></div><div class="legs" id="legs"></div></section>
 <section><div class="sh"><div><div class="k">CHECKLIST</div><div class="h">進場條件</div></div></div><div id="conds"></div></section>
@@ -110,19 +110,17 @@ fetch('data.json?'+Date.now()).then(r=>r.json()).then(D=>{
    +C('02','120MA（日盤 5 分K）','上午 39 根全在 MA 下方',`${c.below}/${c.n}`,`碰 ${c.touch}・上 ${c.above}・MA ${f(c.ma)}`,c.ma_ok)
    +C('03','20 日漲跌','不在 −1% ～ +3%',`${c.chg>0?'+':''}${c.chg.toFixed(2)}%`,`${md(c.pc_d.replace(/\//g,'-'))} ${f(c.pc)} / ${md(c.ref_d.replace(/\//g,'-'))} ${f(c.ref)}`,c.chg_ok);
  }else{
-  const wkIn=T.ed&&T.n>0&&T.n<=7;
-  root.setProperty('--acc',T.pending?'#b7791f':'#8a8a85');
-  $('#vv').textContent=T.pending?'等 12:00':wkIn?'今天不做':'這週不做';$('#ve').textContent=T.pending?'WAIT FOR NOON':wkIn?'NOT TODAY':'NOT THIS WEEK';
+  root.setProperty('--acc','#8a8a85');$('#vv').textContent='這週不做';$('#ve').textContent='NOT THIS WEEK';
   $('#why').textContent=(T.why||'不是月選結算週的進場日')+'。';
-  const n=(D.next||[])[0];$('#ch').innerHTML=T.pending?`TXO ${T.ed.slice(0,4)}/${T.ed.slice(5,7)} 月選<span class="exp">${md(T.ed)} 結算・剩 ${T.n} 個交易日</span>`:n?`下一個進場日 ${md(n.d)}（週${n.wd}）<span class="exp">${md(n.ed)} 結算</span>`:'—';
+  const n=(D.next||[])[0];$('#ch').innerHTML=n?`下一個進場日 ${md(n.d)}（週${n.wd}）<span class="exp">${md(n.ed)} 結算</span>`:'—';
   $('#legs').className='legs one';$('#legs').innerHTML='<div class="leg off"><div class="tip">進場日 12:00 才挑履約價：當月月選、Call＋Put 中價最接近 70 點。</div></div>';
   $('#conds').innerHTML='<div class="note">進場日才判斷：① 月選結算週、天數符合 ② 上午 39 根 5 分K 全在 120MA 下方 ③ 20 日漲跌不在 −1%～+3%。</div>';
  }
  const S=D.sets||[];let rows='',up=0;
  S.forEach(s=>s.legs.forEach(L=>{const u=L.xp!=null?L.pnl:L.upnl;up+=u||0;
-  rows+=`<tr><td>${md(s.date)}（${s.wd}）</td><td><span class="pill ${L.cp==='C'?'pc':'pp'}">${L.cp==='C'?'Call':'Put'}</span></td><td>${f(L.K)}</td><td>${L.q}</td><td>${L.entry}</td><td>${L.tgt}</td><td>${L.xp!=null?L.xp:(L.mark??'—')}${L.live&&L.xp==null?`<div class="sm">${L.live}</div>`:''}</td><td>${sg(u)}</td><td class="sm">${L.xp!=null?L.why+' '+md(L.hit):'持有到 '+md(s.ed)}</td></tr>`}));
+  rows+=`<tr><td>${md(s.date)}（${s.wd}）</td><td><span class="pill ${L.cp==='C'?'pc':'pp'}">${L.cp==='C'?'Call':'Put'}</span></td><td>${f(L.K)}</td><td>${L.q}</td><td>${L.entry}</td><td>${L.tgt}</td><td>${L.xp!=null?L.xp:(L.mark??'—')}</td><td>${sg(u)}</td><td class="sm">${L.xp!=null?L.why+' '+md(L.hit):'持有到 '+md(s.ed)}</td></tr>`}));
  $('#possum').textContent=S.length?`${S.length} 組・合計 ${up>=0?'+':''}${f(up)}（未結算）`:'';
- $('#pos').innerHTML=S.length?`<table><tr><th>進場</th><th>腳</th><th>履約價</th><th>口</th><th>買價</th><th>5倍單</th><th>現價</th><th>損益</th><th>狀態</th></tr>${rows}</table><div class="sm" style="margin-top:8px">現價：盤中每 15 分鐘用期交所即時「買價」更新（現在賣掉拿得到的價），收盤後改成日盤收盤價；夜盤不更新；買價是 12:00 中價，實際成交不同請改 state.json。</div>`:'<div class="note">目前沒有持倉。</div>';
+ $('#pos').innerHTML=S.length?`<table><tr><th>進場</th><th>腳</th><th>履約價</th><th>口</th><th>買價</th><th>5倍單</th><th>現價</th><th>損益</th><th>狀態</th></tr>${rows}</table><div class="sm" style="margin-top:8px">現價＝最近一天日盤收盤（FinMind，收盤後更新）；買價是 12:00 中價，實際成交不同請改 state.json。</div>`:'<div class="note">目前沒有持倉。</div>';
  $('#next').innerHTML='<tr><th>進場日</th><th>星期</th><th>結算日</th></tr>'+(D.next||[]).map(n=>`<tr><td>${n.d.replace(/-/g,'/')}</td><td>${n.wd}</td><td>${md(n.ed)}</td></tr>`).join('');
  const TT=D.trades||[],tot=TT.reduce((a,t)=>a+(t.pnl||0),0);$('#trsum').textContent=TT.length?`${TT.length} 組・合計 ${tot>=0?'+':''}${f(tot)}`:'';
  $('#tr').innerHTML=TT.length?`<table><tr><th>進場</th><th>結算</th><th>Call</th><th>Put</th><th>結算價</th><th>損益</th></tr>${TT.map(t=>{const L=cp=>{const x=t.legs.find(l=>l.cp===cp);return x?`${f(x.K)}：${x.entry}→${x.xp}`:'—'};return `<tr><td>${md(t.date)}</td><td>${md(t.ed)}</td><td>${L('C')}</td><td>${L('P')}</td><td>${f(t.settle)}</td><td>${sg(t.pnl)}</td></tr>`}).join('')}</table>`:'<div class="note">還沒有結算的實際交易（2026/12/07 上線）。</div>';
